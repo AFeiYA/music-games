@@ -1,0 +1,57 @@
+<!--小程序首页 - 上传音乐和关卡列表-->
+<view class="container">
+    <!-- 标题 -->
+    <view class="header">
+        <text class="title">节奏大师</text>
+        <text class="subtitle">上传你的音乐，创建专属关卡</text>
+    </view>
+    
+    <!-- 上传按钮 -->
+    <view class="upload-section">
+        <button 
+            class="upload-btn" 
+            disabled="{{isAnalyzing}}"
+            bindtap="chooseMusic"
+        >
+            <text wx:if="{{!isAnalyzing}}">+ 上传音乐</text>
+            <text wx:else>处理中...</text>
+        </button>
+        
+        <!-- 进度条 -->
+        <view class="progress-section" wx:if="{{isAnalyzing}}">
+            <progress 
+                percent="{{progress}}" 
+                stroke-width="6"
+                activeColor="#00ffff"
+                backgroundColor="#333"
+            />
+            <text class="progress-text">{{progressText}}</text>
+        </view>
+    </view>
+    
+    <!-- 关卡列表 -->
+    <view class="level-list">
+        <text class="section-title">我的关卡</text>
+        
+        <view 
+            class="level-item" 
+            wx:for="{{levels}}" 
+            wx:key="taskId"
+            data-task-id="{{item.taskId}}"
+            bindtap="onLevelTap"
+        >
+            <view class="level-info">
+                <text class="level-title">{{item.title}}</text>
+                <text class="level-artist">{{item.artist}}</text>
+            </view>
+            <view class="level-meta">
+                <text class="level-notes">{{item.noteCount}} 音符</text>
+                <text class="play-icon">▶</text>
+            </view>
+        </view>
+        
+        <view class="empty-tip" wx:if="{{levels.length === 0}}">
+            <text>还没有关卡，上传音乐开始吧！</text>
+        </view>
+    </view>
+</view>

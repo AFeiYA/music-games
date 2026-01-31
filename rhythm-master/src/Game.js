@@ -99,6 +99,32 @@ export class Game {
         }
     }
     
+    /**
+     * 直接加载关卡数据 (用于自定义歌曲)
+     */
+    loadLevelData(levelData, audioUrl) {
+        try {
+            this.levelData = levelData;
+            
+            console.log('📄 Level data loaded:', this.levelData.metadata?.title);
+            
+            // 转换收集物为音符数据
+            const notes = this.convertToNotes(this.levelData);
+            this.noteTrack.loadNotes(notes);
+            
+            console.log(`🎵 Loaded ${notes.length} notes`);
+            
+            // 加载音频
+            this.audioPlayer.load(audioUrl);
+            console.log('🔊 Audio loaded');
+            
+            return true;
+        } catch (error) {
+            console.error('Failed to load level data:', error);
+            return false;
+        }
+    }
+    
     convertToNotes(levelData) {
         const notes = [];
         
@@ -152,10 +178,18 @@ export class Game {
         this.noteTrack.reset();
         this.audioPlayer.play();
         
-        // 隐藏菜单
-        document.getElementById('start-menu').classList.add('hidden');
-        
         console.log('🚀 Game Started!');
+    }
+    
+    /**
+     * 停止游戏
+     */
+    stopGame() {
+        this.isPlaying = false;
+        this.audioPlayer.stop();
+        this.musicTime = 0;
+        this.noteTrack.reset();
+        console.log('⏹️ Game Stopped');
     }
     
     animate() {
@@ -194,7 +228,20 @@ export class Game {
         // 显示结果
         setTimeout(() => {
             alert(`游戏结束!\n\n分数: ${stats.score}\n最大连击: ${stats.maxCombo}\n\nPerfect: ${stats.perfect}\nGreat: ${stats.great}\nGood: ${stats.good}\nMiss: ${stats.miss}`);
-            document.getElementById('start-menu').classList.remove('hidden');
+            
+            // 触发返回选歌界面的逻辑
+            // 隐藏游戏元素
+            document.getElementById('game-canvas').classList.remove('active');
+            document.getElementById('score-display').classList.remove('active');
+            document.getElementById('key-hints').classList.remove('active');
+            document.getElementById('back-btn').classList.remove('active');
+            
+            // 显示选歌界面
+            document.getElementById('song-select').classList.remove('hidden');
+            
+            // 重置分数显示
+            document.getElementById('score-display').textContent = '0';
+            document.getElementById('combo-display').textContent = '';
         }, 500);
     }
     

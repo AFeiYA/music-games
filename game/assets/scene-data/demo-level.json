@@ -1,0 +1,115 @@
+{
+  "version": "1.0",
+  "metadata": {
+    "title": "Demo Level",
+    "artist": "Music2Animation",
+    "duration": 60.0,
+    "bpm": 120,
+    "audioFile": null
+  },
+  "timing": {
+    "offset": 0.0,
+    "bpmChanges": []
+  },
+  "track": {
+    "segments": [
+      {
+        "startTime": 0.0,
+        "endTime": 20.0,
+        "height": 0,
+        "curve": 0,
+        "width": 9,
+        "theme": "cyber"
+      },
+      {
+        "startTime": 20.0,
+        "endTime": 40.0,
+        "height": 0,
+        "curve": 15,
+        "width": 9,
+        "theme": "cyber"
+      },
+      {
+        "startTime": 40.0,
+        "endTime": 60.0,
+        "height": 0,
+        "curve": -15,
+        "width": 9,
+        "theme": "cyber"
+      }
+    ]
+  },
+  "obstacles": [
+    { "time": 2.0, "type": "jump", "lane": 0, "height": 1.0 },
+    { "time": 4.0, "type": "slide", "lane": 0, "height": 0 },
+    { "time": 6.0, "type": "jump", "lane": -1, "height": 1.0 },
+    { "time": 8.0, "type": "jump", "lane": 1, "height": 1.0 },
+    { "time": 10.0, "type": "slide", "lane": 0, "height": 0 },
+    { "time": 12.0, "type": "jump", "lane": 0, "height": 1.0 },
+    { "time": 14.0, "type": "block", "lane": -1, "height": 1.5 },
+    { "time": 16.0, "type": "block", "lane": 1, "height": 1.5 },
+    { "time": 18.0, "type": "jump", "lane": 0, "height": 1.0 },
+    { "time": 20.0, "type": "slide", "lane": 0, "height": 0 },
+    { "time": 22.0, "type": "jump", "lane": -1, "height": 1.0 },
+    { "time": 24.0, "type": "jump", "lane": 1, "height": 1.0 },
+    { "time": 26.0, "type": "block", "lane": 0, "height": 2.0 },
+    { "time": 28.0, "type": "slide", "lane": 0, "height": 0 },
+    { "time": 30.0, "type": "jump", "lane": 0, "height": 1.0 },
+    { "time": 32.0, "type": "jump", "lane": -1, "height": 1.0 },
+    { "time": 34.0, "type": "jump", "lane": 1, "height": 1.0 },
+    { "time": 36.0, "type": "slide", "lane": 0, "height": 0 },
+    { "time": 38.0, "type": "block", "lane": -1, "height": 1.5 },
+    { "time": 40.0, "type": "block", "lane": 1, "height": 1.5 },
+    { "time": 42.0, "type": "jump", "lane": 0, "height": 1.0 },
+    { "time": 44.0, "type": "slide", "lane": 0, "height": 0 },
+    { "time": 46.0, "type": "jump", "lane": -1, "height": 1.0 },
+    { "time": 48.0, "type": "jump", "lane": 1, "height": 1.0 },
+    { "time": 50.0, "type": "slide", "lane": 0, "height": 0 },
+    { "time": 52.0, "type": "block", "lane": 0, "height": 2.0 },
+    { "time": 54.0, "type": "jump", "lane": -1, "height": 1.0 },
+    { "time": 56.0, "type": "jump", "lane": 1, "height": 1.0 },
+    { "time": 58.0, "type": "slide", "lane": 0, "height": 0 }
+  ],
+  "collectibles": [
+    { "time": 1.0, "type": "note", "lane": 0, "points": 100 },
+    { "time": 3.0, "type": "note", "lane": 1, "points": 100 },
+    { "time": 5.0, "type": "note", "lane": -1, "points": 100 },
+    { "time": 7.0, "type": "note", "lane": 0, "points": 100 },
+    { "time": 9.0, "type": "note", "lane": 1, "points": 100 },
+    { "time": 11.0, "type": "note", "lane": -1, "points": 100 },
+    { "time": 13.0, "type": "note", "lane": 0, "points": 100 },
+    { "time": 15.0, "type": "energy", "lane": 0, "points": 200 },
+    { "time": 17.0, "type": "note", "lane": 1, "points": 100 },
+    { "time": 19.0, "type": "note", "lane": -1, "points": 100 },
+    { "time": 21.0, "type": "note", "lane": 0, "points": 100 },
+    { "time": 23.0, "type": "note", "lane": 1, "points": 100 },
+    { "time": 25.0, "type": "note", "lane": -1, "points": 100 },
+    { "time": 27.0, "type": "energy", "lane": 0, "points": 200 },
+    { "time": 29.0, "type": "note", "lane": 0, "points": 100 },
+    { "time": 31.0, "type": "note", "lane": 1, "points": 100 },
+    { "time": 33.0, "type": "note", "lane": -1, "points": 100 },
+    { "time": 35.0, "type": "note", "lane": 0, "points": 100 },
+    { "time": 37.0, "type": "energy", "lane": 0, "points": 200 },
+    { "time": 39.0, "type": "note", "lane": 1, "points": 100 },
+    { "time": 41.0, "type": "note", "lane": -1, "points": 100 },
+    { "time": 43.0, "type": "note", "lane": 0, "points": 100 },
+    { "time": 45.0, "type": "note", "lane": 1, "points": 100 },
+    { "time": 47.0, "type": "energy", "lane": 0, "points": 200 },
+    { "time": 49.0, "type": "note", "lane": -1, "points": 100 },
+    { "time": 51.0, "type": "note", "lane": 0, "points": 100 },
+    { "time": 53.0, "type": "note", "lane": 1, "points": 100 },
+    { "time": 55.0, "type": "energy", "lane": 0, "points": 200 },
+    { "time": 57.0, "type": "note", "lane": -1, "points": 100 },
+    { "time": 59.0, "type": "note", "lane": 0, "points": 100 }
+  ],
+  "events": [
+    { "time": 20.0, "type": "speedBoost", "duration": 2.0, "multiplier": 1.3 },
+    { "time": 40.0, "type": "colorShift", "value": "#ff00ff" },
+    { "time": 50.0, "type": "speedBoost", "duration": 3.0, "multiplier": 1.5 }
+  ],
+  "visualData": {
+    "energyCurve": [],
+    "spectrumData": [],
+    "colorPalette": ["#00ffff", "#ff00ff", "#ffff00", "#00ff00"]
+  }
+}

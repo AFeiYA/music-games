@@ -1,0 +1,22 @@
+{
+  "deviceOrientation": "landscape",
+  "showStatusBar": false,
+  "networkTimeout": {
+    "request": 30000,
+    "connectSocket": 30000,
+    "uploadFile": 60000,
+    "downloadFile": 60000
+  },
+  "subpackages": [
+    {
+      "root": "levels",
+      "name": "level-pack",
+      "pages": []
+    }
+  ],
+  "workers": "",
+  "navigateToMiniProgramAppIdList": [],
+  "permission": {},
+  "requiredPrivateInfos": [],
+  "plugins": {}
+}

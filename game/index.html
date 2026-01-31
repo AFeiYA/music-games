@@ -342,6 +342,132 @@
             font-size: 14px;
             text-align: center;
         }
+
+        /* Touch Controls */
+        #touch-controls {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 200px;
+            pointer-events: none;
+            z-index: 150;
+        }
+
+        #touch-controls.hidden {
+            display: none;
+        }
+
+        .touch-btn {
+            position: absolute;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(0, 255, 255, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 28px;
+            color: rgba(255, 255, 255, 0.8);
+            pointer-events: auto;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+            transition: background 0.1s, transform 0.1s;
+        }
+
+        .touch-btn:active {
+            background: rgba(0, 255, 255, 0.4);
+            transform: scale(0.95);
+        }
+
+        #btn-left {
+            left: 30px;
+            bottom: 80px;
+        }
+
+        #btn-right {
+            left: 120px;
+            bottom: 80px;
+        }
+
+        #btn-jump {
+            right: 30px;
+            bottom: 80px;
+            background: rgba(0, 255, 255, 0.2);
+            border-color: rgba(0, 255, 255, 0.7);
+        }
+
+        #btn-slide {
+            right: 120px;
+            bottom: 80px;
+            background: rgba(255, 0, 255, 0.2);
+            border-color: rgba(255, 0, 255, 0.7);
+        }
+
+        #btn-pause-touch {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            font-size: 20px;
+        }
+
+        /* Mobile optimizations */
+        @media (max-width: 768px) {
+            #score-display {
+                font-size: 24px;
+                top: 15px;
+                right: 20px;
+            }
+
+            #combo-display {
+                font-size: 18px;
+                top: 50px;
+                right: 20px;
+            }
+
+            #judgment-display {
+                font-size: 36px;
+            }
+
+            #instructions {
+                display: none;
+            }
+
+            .menu-title {
+                font-size: 36px;
+            }
+
+            .menu-subtitle {
+                font-size: 14px;
+            }
+
+            .menu-button {
+                padding: 12px 30px;
+                font-size: 16px;
+            }
+
+            .menu-instructions {
+                font-size: 12px;
+                padding: 0 20px;
+            }
+
+            .results-title {
+                font-size: 32px;
+            }
+
+            #final-grade {
+                font-size: 80px;
+            }
+
+            .stat-value {
+                font-size: 22px;
+            }
+        }
     </style>
 </head>
 
@@ -362,6 +488,15 @@
             </div>
         </div>
 
+        <!-- Touch Controls (Mobile) -->
+        <div id="touch-controls" class="hidden">
+            <div id="btn-left" class="touch-btn">◀</div>
+            <div id="btn-right" class="touch-btn">▶</div>
+            <div id="btn-jump" class="touch-btn">▲</div>
+            <div id="btn-slide" class="touch-btn">▼</div>
+            <div id="btn-pause-touch" class="touch-btn" onclick="window.game && window.game.gameState === 'playing' ? window.game.pause() : null">⏸</div>
+        </div>
+
         <!-- Loading Screen -->
         <div id="loading-screen">
             <div id="loading-title">MUSIC2ANIMATION</div>
@@ -376,11 +511,17 @@
             <div class="menu-title">MUSIC2ANIMATION</div>
             <div class="menu-subtitle">3D Music Rhythm Game</div>
             <button class="menu-button" onclick="window.game.startGame()">START GAME</button>
-            <div class="menu-instructions">
+            <div class="menu-instructions" id="keyboard-instructions">
                 <span>[A/D]</span> or <span>[←/→]</span> Move Left/Right<br>
                 <span>[SPACE]</span> or <span>[W]</span> Jump<br>
                 <span>[S]</span> Slide<br>
                 <span>[ESC]</span> Pause
+            </div>
+            <div class="menu-instructions" id="touch-instructions" style="display: none;">
+                <span>◀ ▶</span> Move Left/Right<br>
+                <span>▲</span> Jump<br>
+                <span>▼</span> Slide<br>
+                Or swipe: ↑Jump ↓Slide ←→Move
             </div>
         </div>
 
@@ -420,6 +561,24 @@
     </div>
 
     <script type="module" src="/src/main.js"></script>
+    <script>
+        // 检测移动设备并切换说明
+        (function() {
+            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) 
+                || ('ontouchstart' in window)
+                || (navigator.maxTouchPoints > 0);
+            
+            if (isMobile) {
+                const keyboardInst = document.getElementById('keyboard-instructions');
+                const touchInst = document.getElementById('touch-instructions');
+                const touchControls = document.getElementById('touch-controls');
+                
+                if (keyboardInst) keyboardInst.style.display = 'none';
+                if (touchInst) touchInst.style.display = 'block';
+                if (touchControls) touchControls.classList.remove('hidden');
+            }
+        })();
+    </script>
 </body>
 
 </html>

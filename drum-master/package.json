@@ -1,0 +1,17 @@
+{
+  "name": "drum-master",
+  "version": "1.0.0",
+  "description": "打鼓节奏游戏 - Drum Rhythm Game",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 3003",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "howler": "^2.2.4"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

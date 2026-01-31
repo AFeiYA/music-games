@@ -1,0 +1,17 @@
+{
+  "name": "guitar-master",
+  "version": "1.0.0",
+  "description": "Guitar Hero style rhythm game",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "howler": "^2.2.4"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

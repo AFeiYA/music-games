@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drum Master - 打鼓节奏游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a0a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            overflow: hidden;
+            font-family: 'Arial', sans-serif;
+            color: #fff;
+        }
+        
+        /* 游戏画布 */
+        #game-canvas {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+        }
+        
+        #game-canvas.active {
+            display: block;
+        }
+        
+        /* 分数显示 */
+        #score-display {
+            position: fixed;
+            top: 20px;
+            right: 30px;
+            color: #ffd700;
+            font-size: 36px;
+            font-weight: bold;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.8);
+            z-index: 100;
+            display: none;
+        }
+        
+        #score-display.active {
+            display: block;
+        }
+        
+        /* 连击显示 */
+        #combo-display {
+            position: fixed;
+            top: 65px;
+            right: 30px;
+            color: #ff6b6b;
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(255, 107, 107, 0.8);
+            z-index: 100;
+        }
+        
+        /* 判定显示 */
+        #judgment-display {
+            position: fixed;
+            top: 35%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 56px;
+            font-weight: bold;
+            text-shadow: 0 0 30px currentColor;
+            z-index: 100;
+            opacity: 0;
+            transition: opacity 0.12s;
+            pointer-events: none;
+        }
+        
+        /* 按键提示 */
+        #key-hints {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: none;
+            gap: 15px;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 15px 25px;
+            border-radius: 15px;
+        }
+        
+        #key-hints.active {
+            display: flex;
+        }
+        
+        .key-hint {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .key-btn {
+            width: 50px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: bold;
+            transition: all 0.1s;
+        }
+        
+        .key-btn.kick { background: rgba(255, 100, 100, 0.3); border: 2px solid #ff6464; color: #ff6464; }
+        .key-btn.snare { background: rgba(100, 200, 255, 0.3); border: 2px solid #64c8ff; color: #64c8ff; }
+        .key-btn.hihat { background: rgba(255, 215, 0, 0.3); border: 2px solid #ffd700; color: #ffd700; }
+        .key-btn.hitom { background: rgba(0, 255, 136, 0.3); border: 2px solid #00ff88; color: #00ff88; }
+        .key-btn.floortom { background: rgba(200, 100, 255, 0.3); border: 2px solid #c864ff; color: #c864ff; }
+        .key-btn.crash { background: rgba(255, 165, 0, 0.3); border: 2px solid #ffa500; color: #ffa500; }
+        
+        .key-btn.active {
+            transform: scale(1.15);
+            box-shadow: 0 0 25px currentColor;
+        }
+        
+        .key-label {
+            font-size: 11px;
+            color: #888;
+        }
+        
+        /* ========== 选歌界面 ========== */
+        #song-select {
+            min-height: 100vh;
+            padding: 30px;
+        }
+        
+        #song-select.hidden {
+            display: none;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            font-size: 52px;
+            background: linear-gradient(135deg, #ffd700, #ff6b6b, #c864ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: none;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #888;
+            font-size: 18px;
+        }
+        
+        /* 上传区域 */
+        .upload-section {
+            max-width: 600px;
+            margin: 0 auto 50px;
+        }
+        
+        .upload-box {
+            border: 3px dashed rgba(255, 215, 0, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(255, 215, 0, 0.05);
+        }
+        
+        .upload-box:hover {
+            border-color: #ffd700;
+            background: rgba(255, 215, 0, 0.1);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.2);
+        }
+        
+        .upload-box.dragover {
+            border-color: #00ff88;
+            background: rgba(0, 255, 136, 0.1);
+        }
+        
+        .upload-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+        
+        .upload-text {
+            font-size: 20px;
+            color: #ffd700;
+            margin-bottom: 10px;
+        }
+        
+        .upload-hint {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        #file-input {
+            display: none;
+        }
+        
+        /* 歌曲列表 */
+        .song-list-section {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .section-title {
+            font-size: 24px;
+            color: #fff;
+            margin-bottom: 20px;
+            padding-left: 15px;
+            border-left: 4px solid #ffd700;
+        }
+        
+        .song-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+        
+        .song-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .song-card:hover {
+            background: rgba(255, 215, 0, 0.1);
+            border-color: rgba(255, 215, 0, 0.5);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .song-card.selected {
+            border-color: #ffd700;
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.4);
+        }
+        
+        .song-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, #ffd700, #ff6b6b, #c864ff);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .song-card:hover::before,
+        .song-card.selected::before {
+            opacity: 1;
+        }
+        
+        .song-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .song-cover {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #ff6b6b, #ffd700);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+        
+        .song-details {
+            flex: 1;
+        }
+        
+        .song-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .song-artist {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 8px;
+        }
+        
+        .song-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 12px;
+        }
+        
+        .song-bpm { color: #ffd700; }
+        .song-duration { color: #ff6b6b; }
+        .song-notes { color: #00ff88; }
+        
+        .difficulty-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .difficulty-easy { background: #00ff88; color: #000; }
+        .difficulty-normal { background: #ffd700; color: #000; }
+        .difficulty-hard { background: #ff6b6b; color: #fff; }
+        .difficulty-expert { background: #c864ff; color: #fff; }
+        
+        /* 开始按钮 */
+        .start-section {
+            text-align: center;
+            margin-top: 50px;
+            padding-bottom: 50px;
+        }
+        
+        #start-game-btn {
+            padding: 20px 80px;
+            font-size: 24px;
+            background: linear-gradient(135deg, #ffd700, #ff6b6b);
+            border: none;
+            border-radius: 50px;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        #start-game-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.5);
+        }
+        
+        #start-game-btn:disabled {
+            background: #444;
+            cursor: not-allowed;
+        }
+        
+        .start-hint {
+            margin-top: 15px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        /* 进度条 */
+        .upload-progress {
+            display: none;
+            margin-top: 20px;
+        }
+        
+        .upload-progress.active {
+            display: block;
+        }
+        
+        .progress-bar {
+            height: 6px;
+            background: #333;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ffd700, #ff6b6b);
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        .progress-text {
+            text-align: center;
+            color: #ffd700;
+            font-size: 14px;
+        }
+        
+        /* 返回按钮 */
+        #back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 10px 25px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 25px;
+            color: #fff;
+            cursor: pointer;
+            z-index: 200;
+            display: none;
+            transition: all 0.3s;
+        }
+        
+        #back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        #back-btn.active {
+            display: block;
+        }
+        
+        /* 加载提示 */
+        #loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(26, 10, 46, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 300;
+        }
+        
+        #loading.hidden {
+            display: none;
+        }
+        
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid #333;
+            border-top-color: #ffd700;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            color: #ffd700;
+            font-size: 18px;
+        }
+        
+        /* 弹窗 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 400;
+        }
+        
+        .modal-overlay.hidden {
+            display: none;
+        }
+        
+        .modal {
+            background: #1a1a2e;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 450px;
+            width: 90%;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+        
+        .modal h2 {
+            color: #ffd700;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            color: #888;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #ffd700;
+        }
+        
+        .form-group select option {
+            background: #1a1a2e;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .modal-btn {
+            flex: 1;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+        }
+        
+        .modal-btn.primary {
+            background: linear-gradient(135deg, #ffd700, #ff6b6b);
+            color: #fff;
+        }
+        
+        .modal-btn.secondary {
+            background: transparent;
+            border: 1px solid #666;
+            color: #888;
+        }
+        
+        .modal-btn:hover {
+            transform: scale(1.02);
+        }
+
+        /* 倒计时遮罩 */
+        #countdown-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 500;
+        }
+
+        #countdown-overlay.active {
+            display: flex;
+        }
+
+        #countdown-text {
+            font-size: 12em;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 0 0 50px #ffd700, 0 0 100px #ffd700;
+            animation: countdownPulse 0.5s ease-out;
+        }
+
+        @keyframes countdownPulse {
+            0% { transform: scale(1.5); opacity: 0; }
+            50% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.9; }
+        }
+
+        /* 游戏教程提示 */
+        #tutorial-hint {
+            position: fixed;
+            bottom: 180px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            padding: 25px 50px;
+            border-radius: 20px;
+            text-align: center;
+            z-index: 150;
+            border: 2px solid #ffd700;
+            display: none;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        #tutorial-hint.active {
+            display: block;
+        }
+
+        #tutorial-hint h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            color: #ffd700;
+        }
+
+        #tutorial-hint p {
+            color: #aaa;
+            font-size: 1em;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translate(-50%, 20px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+    </style>
+</head>
+<body>
+    <!-- 选歌界面 -->
+    <div id="song-select">
+        <div class="header">
+            <h1>🥁 DRUM MASTER</h1>
+            <p>跟随节奏，敲击鼓点！</p>
+        </div>
+        
+        <!-- 上传区域 -->
+        <div class="upload-section">
+            <div class="upload-box" id="upload-box">
+                <div class="upload-icon">🎵</div>
+                <div class="upload-text">点击或拖拽上传音乐文件</div>
+                <div class="upload-hint">自动分析节奏生成鼓点 | 支持 MP3、WAV、OGG</div>
+            </div>
+            <input type="file" id="file-input" accept="audio/*">
+            
+            <div class="upload-progress" id="upload-progress">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <div class="progress-text" id="progress-text">分析音乐节奏中...</div>
+            </div>
+        </div>
+        
+        <!-- 歌曲列表 -->
+        <div class="song-list-section">
+            <h2 class="section-title">🎶 歌曲列表</h2>
+            <div class="song-grid" id="song-grid">
+                <!-- 歌曲卡片动态生成 -->
+            </div>
+        </div>
+        
+        <!-- 开始按钮 -->
+        <div class="start-section">
+            <button id="start-game-btn" disabled>选择歌曲开始</button>
+            <p class="start-hint">按 <kbd>Space</kbd> 快速开始</p>
+        </div>
+    </div>
+    
+    <!-- 游戏画布 -->
+    <canvas id="game-canvas"></canvas>
+    
+    <!-- 游戏 HUD -->
+    <div id="score-display">0</div>
+    <div id="combo-display"></div>
+    <div id="judgment-display"></div>
+    
+    <!-- 按键提示 -->
+    <div id="key-hints">
+        <div class="key-hint">
+            <div class="key-btn kick" id="key-kick">Space</div>
+            <span class="key-label">Kick</span>
+        </div>
+        <div class="key-hint">
+            <div class="key-btn snare" id="key-snare">D</div>
+            <span class="key-label">Snare</span>
+        </div>
+        <div class="key-hint">
+            <div class="key-btn hihat" id="key-hihat">F</div>
+            <span class="key-label">Hi-Hat</span>
+        </div>
+        <div class="key-hint">
+            <div class="key-btn hitom" id="key-hitom">J</div>
+            <span class="key-label">Hi-Tom</span>
+        </div>
+        <div class="key-hint">
+            <div class="key-btn floortom" id="key-floortom">K</div>
+            <span class="key-label">Floor</span>
+        </div>
+        <div class="key-hint">
+            <div class="key-btn crash" id="key-crash">L</div>
+            <span class="key-label">Crash</span>
+        </div>
+    </div>
+    
+    <!-- 返回按钮 -->
+    <button id="back-btn">← 返回选歌</button>
+    
+    <!-- 倒计时遮罩 -->
+    <div id="countdown-overlay">
+        <div id="countdown-text"></div>
+    </div>
+    
+    <!-- 游戏教程提示 -->
+    <div id="tutorial-hint">
+        <h3>🥁 准备好了吗？</h3>
+        <p>当鼓点图标落到击打区域时，按下对应按键！</p>
+    </div>
+    
+    <!-- 加载提示 -->
+    <div id="loading" class="hidden">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">加载中...</div>
+    </div>
+    
+    <!-- 弹窗 -->
+    <div class="modal-overlay hidden" id="song-modal">
+        <div class="modal">
+            <h2>🥁 歌曲信息</h2>
+            <div class="form-group">
+                <label>歌曲名称</label>
+                <input type="text" id="input-title" placeholder="输入歌曲名称">
+            </div>
+            <div class="form-group">
+                <label>艺术家</label>
+                <input type="text" id="input-artist" placeholder="输入艺术家名称">
+            </div>
+            <div class="form-group">
+                <label>难度</label>
+                <select id="input-difficulty">
+                    <option value="0.4">简单 (Easy)</option>
+                    <option value="0.6" selected>普通 (Normal)</option>
+                    <option value="0.8">困难 (Hard)</option>
+                    <option value="1.0">专家 (Expert)</option>
+                </select>
+            </div>
+            <div class="modal-buttons">
+                <button class="modal-btn secondary" id="modal-cancel">取消</button>
+                <button class="modal-btn primary" id="modal-confirm">开始分析</button>
+            </div>
+        </div>
+    </div>
+    
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>

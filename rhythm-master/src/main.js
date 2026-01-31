@@ -26,6 +26,11 @@ const progressText = document.getElementById('progress-text');
 const scoreDisplay = document.getElementById('score-display');
 const keyHints = document.getElementById('key-hints');
 
+// 倒计时元素
+const countdownOverlay = document.getElementById('countdown-overlay');
+const countdownText = document.getElementById('countdown-text');
+const tutorialHint = document.getElementById('tutorial-hint');
+
 // 弹窗元素
 const songModal = document.getElementById('song-modal');
 const inputTitle = document.getElementById('input-title');
@@ -319,8 +324,14 @@ async function startGame() {
         // 隐藏加载
         loadingEl.classList.add('hidden');
         
-        // 开始游戏
-        game.startGame();
+        // 显示教程提示
+        tutorialHint.classList.add('active');
+        
+        // 2秒后开始倒计时
+        setTimeout(() => {
+            tutorialHint.classList.remove('active');
+            startCountdown();
+        }, 2000);
         
     } catch (error) {
         console.error('启动失败:', error);
@@ -328,6 +339,31 @@ async function startGame() {
         alert('加载失败: ' + error.message);
         backToSongSelect();
     }
+}
+
+/**
+ * 倒计时后开始游戏
+ */
+function startCountdown() {
+    countdownOverlay.classList.add('active');
+    let count = 3;
+    
+    const countInterval = setInterval(() => {
+        if (count > 0) {
+            countdownText.textContent = count;
+            countdownText.style.animation = 'none';
+            countdownText.offsetHeight; // Force reflow
+            countdownText.style.animation = 'countdownPulse 0.5s ease-out';
+            count--;
+        } else {
+            countdownText.textContent = '🎵 GO!';
+            setTimeout(() => {
+                countdownOverlay.classList.remove('active');
+                game.startGame();
+            }, 500);
+            clearInterval(countInterval);
+        }
+    }, 800);
 }
 
 /**
@@ -344,6 +380,8 @@ function backToSongSelect() {
     scoreDisplay.classList.remove('active');
     keyHints.classList.remove('active');
     backBtn.classList.remove('active');
+    countdownOverlay.classList.remove('active');
+    tutorialHint.classList.remove('active');
     
     // 显示选歌界面
     songSelectEl.classList.remove('hidden');

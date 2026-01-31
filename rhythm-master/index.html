@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rhythm Master</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #0a0a1a;
+            overflow: hidden;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        #game-canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+        }
+        
+        /* 分数显示 */
+        #score-display {
+            position: fixed;
+            top: 20px;
+            right: 30px;
+            color: #00ffff;
+            font-size: 32px;
+            font-weight: bold;
+            text-shadow: 0 0 10px #00ffff;
+            z-index: 100;
+        }
+        
+        /* 连击显示 */
+        #combo-display {
+            position: fixed;
+            top: 60px;
+            right: 30px;
+            color: #ffff00;
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 0 0 8px #ffff00;
+            z-index: 100;
+        }
+        
+        /* 判定显示 */
+        #judgment-display {
+            position: fixed;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 48px;
+            font-weight: bold;
+            text-shadow: 0 0 20px currentColor;
+            z-index: 100;
+            opacity: 0;
+            transition: opacity 0.15s;
+            pointer-events: none;
+        }
+        
+        /* 按键提示 */
+        #key-hints {
+            position: fixed;
+            bottom: 8%;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 100;
+            pointer-events: none;
+        }
+        
+        .key-hint {
+            width: 70px;
+            height: 50px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.1s;
+        }
+        
+        .key-hint.lane-0 { background: rgba(0, 255, 0, 0.2); border: 2px solid #00ff00; color: #00ff00; }
+        .key-hint.lane-1 { background: rgba(255, 0, 0, 0.2); border: 2px solid #ff0000; color: #ff0000; }
+        .key-hint.lane-2 { background: rgba(255, 255, 0, 0.2); border: 2px solid #ffff00; color: #ffff00; }
+        .key-hint.lane-3 { background: rgba(0, 136, 255, 0.2); border: 2px solid #0088ff; color: #0088ff; }
+        
+        .key-hint.active {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px currentColor;
+        }
+        
+        /* 开始菜单 */
+        #start-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 10, 26, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+        }
+        
+        #start-menu h1 {
+            color: #00ffff;
+            font-size: 48px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px #00ffff;
+        }
+        
+        #start-menu p {
+            color: #888;
+            font-size: 18px;
+            margin-bottom: 40px;
+        }
+        
+        #start-btn {
+            padding: 15px 60px;
+            font-size: 24px;
+            background: linear-gradient(135deg, #00ffff, #0088ff);
+            border: none;
+            border-radius: 30px;
+            color: #fff;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        #start-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px #00ffff;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        /* 加载提示 */
+        #loading {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #00ffff;
+            font-size: 24px;
+            z-index: 300;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="game-canvas"></canvas>
+    
+    <!-- HUD -->
+    <div id="score-display">0</div>
+    <div id="combo-display"></div>
+    <div id="judgment-display"></div>
+    
+    <!-- 按键提示 -->
+    <div id="key-hints">
+        <div class="key-hint lane-0" id="key-0">D/F</div>
+        <div class="key-hint lane-1" id="key-1">G/H</div>
+        <div class="key-hint lane-2" id="key-2">J/K</div>
+        <div class="key-hint lane-3" id="key-3">L/;</div>
+    </div>
+    
+    <!-- 开始菜单 -->
+    <div id="start-menu">
+        <h1>RHYTHM MASTER</h1>
+        <p>3D 节奏游戏</p>
+        <button id="start-btn">开始游戏</button>
+    </div>
+    
+    <!-- 加载提示 -->
+    <div id="loading">加载中...</div>
+    
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "rhythm-master",
+  "version": "1.0.0",
+  "description": "3D Rhythm Game with fixed perspective",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 3001",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.170.0",
+    "howler": "^2.2.4"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}
